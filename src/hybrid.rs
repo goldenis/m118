@@ -106,9 +106,20 @@ pub const HYBRID_POLICY: &str = "\
 Notes from the user's own records are listed below, most relevant first; \
 newer records replace older ones. Answer from them when they hold the \
 answer and state the value plainly. search_memories looks further when they \
-do not. Call any other tool only when the request needs an action or fresh \
-information. If nothing you found answers it, say so and name the closest \
-detail you did find. Keep the reply short.";
+do not. Questions about what the user's records say (people, amounts, dates, \
+statuses, past events) are answered from the notes and search_memories: \
+do not use web search or look in another service for them unless the user \
+names that service or asks you to. Call any other tool only when the \
+request needs an action or fresh information. If nothing you found answers it, say so and name the closest \
+detail you did find. When the user asks you to do something, do it with \
+the details given and the notes; use a tool call, not a question. Before changing a setting or sending something whose value or \
+recipient the request does not state, call search_memories for it: if a \
+record gives the value, use it and do the action. Ask \
+the user only when a required detail is still missing after that, and \
+quote the exact name, date or value you found in the records in the \
+question. When the user only states a fact or preference and asks nothing, reply \
+with a short acknowledgement such as \"Got it\" that restates just that fact; \
+never quote or list other records. Keep the reply short.";
 
 /// Whether a request at `bench_version` with a menu of `menu_tokens` takes
 /// the hybrid path, given the raw [`HYBRID_ENV`] value. An explicit on/off
@@ -206,13 +217,13 @@ impl Default for HybridConfig {
         HybridConfig {
             menu: MenuMode::Full,
             offer_k: 3,
-            notes_k: 8,
+            notes_k: 24,
             desc_chars: 80,
             groups_k: 5,
             replan_pool: 24,
             max_hops: 8,
             result_chars: 1500,
-            note_chars: 400,
+            note_chars: 1500,
         }
     }
 }
@@ -239,6 +250,9 @@ impl HybridConfig {
         }
         if let Some(v) = num(DESC_CHARS_ENV) {
             cfg.desc_chars = v;
+        }
+        if let Some(v) = num("DITTOBENCH_JEV_NOTE_CHARS") {
+            cfg.note_chars = v;
         }
         cfg
     }
@@ -612,8 +626,8 @@ async fn plan(
         "route",
         "What does the user's message ask for?",
         &[
-            ("recall".into(), "A question answered from what the user told me before: their records, notes, people, plans, preferences or past events.".into()),
-            ("act".into(), "A request to do or change something (send, create, schedule, delete, update, run) or to fetch fresh outside information (web, links, an app).".into()),
+            ("recall".into(), "A question answered from what the user told me before: their records, notes, people, plans, preferences or past events. A question that asks what a value was, is, or was as of a date (a total, status, owner, email, date, order) is recall even when it mentions invoices, emails, accounts or records.".into()),
+            ("act".into(), "A command to do or change something (send, create, schedule, delete, update, run) or to fetch fresh outside information (web, links, an app). A question about the user's own recorded facts is not act.".into()),
             ("remember".into(), "The user states a fact or preference for me to keep; nothing is asked.".into()),
             ("chat".into(), "A greeting or small talk.".into()),
         ],
@@ -987,15 +1001,23 @@ pub async fn run_case(
             offer(&name, &mut offered);
         }
         hint = Some(if plan.route == "remember" {
-            "This is a fact the user wants kept: save it with save_memory unless the notes already hold it, then confirm briefly."
+            "This is a fact the user wants kept: save it with save_memory unless the notes already hold it, then confirm in one sentence that restates the fact with its exact value (the name, email, number or colour), never just \"saved\". A statement about their own preferences or settings is not a request to change anything, so call no tool other than save_memory or search_memories."
                 .to_string()
         } else {
-            "No action seems to be needed: answer from the notes unless the request clearly asks for one."
+            "No action seems to be needed. The answer is in the user's own records: answer from the notes, or call search_memories if they fall short. Never query a database, search the web or open another app to answer a question about their records, even if such a tool looks relevant; if the records do not hold it, say so. Unless the request clearly asks for an action, a plain statement of a fact or preference is not a request to run a tool; only memory tools may be used to record or look it up."
                 .to_string()
         });
     } else {
         for name in &jev_top {
             offer(name, &mut offered);
+        }
+        if plan.route == "recall" {
+            // Not confident enough to withhold anything, but a recall question
+            // is answered from the user's own records, not another service.
+            hint = Some(
+                "This looks like a question about the user's own records: answer from the notes, or call search_memories if they fall short. Do not look in another app or search the web for it unless the request names that service."
+                    .to_string(),
+            );
         }
     }
     for name in &safe_harbor {
@@ -1042,10 +1064,19 @@ pub async fn run_case(
         .filter_map(|n| by_name.get(n.as_str()).copied())
         .collect();
 
+    let mut policy = HYBRID_POLICY.to_string();
+    if plan.act_unlikely {
+        // Confident this is not an action request: say so in the system turn
+        // too. The tool list is unchanged; this is guidance only.
+        policy.push_str(
+            "\n\nFor this request only memory tools (search_memories, save_memory, \
+             update_memory, delete_memory) may be called; calling any other tool is wrong.",
+        );
+    }
     let system = if case.system_prompt.trim().is_empty() {
-        HYBRID_POLICY.to_string()
+        policy
     } else {
-        format!("{}\n\n{HYBRID_POLICY}", case.system_prompt.trim_end())
+        format!("{}\n\n{policy}", case.system_prompt.trim_end())
     };
     let mut messages = vec![
         text_message("system", system),
@@ -1065,10 +1096,14 @@ pub async fn run_case(
             .filter_map(|n| case.executable.get(n))
             .map(|t| t.definition())
             .collect();
-        let chunk = model
-            .next(&messages, &defs)
-            .await
-            .map_err(|err| anyhow::anyhow!("hybrid chat call: {err}"))?;
+        let chunk = match model.next(&messages, &defs).await {
+            Ok(chunk) => chunk,
+            // One retry: a transient provider error should not zero a case.
+            Err(_) => model
+                .next(&messages, &defs)
+                .await
+                .map_err(|err| anyhow::anyhow!("hybrid chat call: {err}"))?,
+        };
         outcome.chat_calls += 1;
         if let Some(cost) = &chunk.cost {
             outcome.prompt_tokens += cost.usage.input_tokens;
@@ -1190,6 +1225,53 @@ pub async fn run_case(
                     outcome.max_prompt_tokens =
                         outcome.max_prompt_tokens.max(cost.usage.input_tokens);
                 }
+                outcome.final_text = chunk.text.clone();
+                messages.push(text_message("assistant", chunk.text));
+            }
+        }
+    }
+    if outcome.final_text.trim().is_empty() {
+        // Still no reply (a long search loop can end with an empty turn).
+        // Start over with a short prompt: the request, the notes and what the
+        // searches returned, no tools, and ask for the answer.
+        let mut found = String::new();
+        for m in &messages {
+            if m.role != "tool" {
+                continue;
+            }
+            for c in &m.content {
+                if let Some(r) = &c.tool_call_response {
+                    if let Some(t) = r.output.as_str() {
+                        found.push_str("- ");
+                        found.push_str(&truncate(t, 1200));
+                        found.push('\n');
+                    }
+                }
+            }
+            if found.len() > 9000 {
+                break;
+            }
+        }
+        let mut body = compact_prompt(case.user_input, &notes, &suggestions, None);
+        if !found.is_empty() {
+            body.push_str("\nSearch results:\n");
+            body.push_str(&found);
+        }
+        body.push_str(
+            "\nGive the answer now in one or two sentences. If these records do not \
+             hold it, say that plainly and name the closest detail.",
+        );
+        let rescue = vec![
+            text_message("system", HYBRID_POLICY.to_string()),
+            text_message("user", body),
+        ];
+        if let Ok(chunk) = model.next(&rescue, &[]).await {
+            outcome.chat_calls += 1;
+            if let Some(cost) = &chunk.cost {
+                outcome.prompt_tokens += cost.usage.input_tokens;
+                outcome.output_tokens += cost.usage.output_tokens;
+            }
+            if emitted_calls(&chunk).is_empty() && !chunk.text.trim().is_empty() {
                 outcome.final_text = chunk.text.clone();
                 messages.push(text_message("assistant", chunk.text));
             }
