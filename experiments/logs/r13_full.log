@@ -1,0 +1,102 @@
+rehearsing bench_version 18
+building the miner harness and local v9 scorer...
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+waiting for the harness and scorer...
+building a local dueling slice from the public default generator (seed 1050342370344590698)...
+running v9 full profile (run 8d43e2ae-eb0b-470b-acef-ac8525a1112a)...
+harness memory peak 390 MiB (RSS + store) of the 2048 MiB validator cap (19%)
+
+=== DittoBench local rehearsal (8d43e2ae-eb0b-470b-acef-ac8525a1112a) ===
+bench_version:       18
+run_size:            full
+seed:                1050342370344590698
+dataset_sha256:      c227ae51533c984e3785021db000289c9d4e22ce7f51bbb59f3597199e2b9b5f
+composite:           0.503
+tool_mean:           0.660
+memory_mean:         0.587
+observed_tool_cases: 34
+capped_tool_cases:   7
+
+This run used the real local generator, staged seeding, scorer, and
+validator-visible tool endpoint. It is still a rehearsal, not submission
+certification: chat and embeddings came from your local .env, and no
+screened container or ticket-bound platform inference was used.
+`cargo run -- evaluate` is a different, name-only scorer and will not
+match this report.
+
+--- dueling (bench 16+: datagen half + generator slice) ---
+datagen_raw:         0.624
+datagen_gate:        0.637
+column_weight:       0.100
+composite_stderr:    0.013
+column c0:           mean 0.886 over 35 cases, policy v18
+column c1:           mean 1.000 over 35 cases, policy v18
+column c2:           mean 0.971 over 35 cases, policy v18
+column c3:           mean 0.962 over 35 cases, policy v18
+column c4:           mean 0.962 over 35 cases, policy v18
+Every local column is the PUBLIC default generator. Live seasons pin
+the top eligible miner generators, whose cases stay private until
+their source is released; expect different, usually harder, columns.
+
+=== Priced inference cost (bench 16+) ===
+source:              local_meter
+cases:               350
+prompt_tokens:       2093521
+completion_tokens:   189334
+decision_calls:      625
+decision_input:      4779169
+estimated cost:      $0.3757 this run
+per 350 cases:       $0.3757 (reference $0.50)
+cost factor:         1.0000
+run budget:          $1.0000 (bench 18+): not reached
+Validators price prompt $0.07/M, completion (reasoning included) $0.15/M,
+embeddings $0.004/M and decision-lane input $0.042/M at locked rates, and
+multiply the composite by 1.0 up to $0.50 per 350 cases, 0.65 at $0.75 and 0.3 from $1.00 (bench 17+).
+Fewer, shorter prompts (for example a pruned tool catalog) raise the
+factor. Local chat may differ from the validators' gpt-oss-20b.
+
+=== Bench v13 gates (shadow replay, surface salt 0) ===
+tool cases:          50 (49 with catalog evidence)
+memory cases:        125
+would-zero cases:    0
+  restraint_without_offer          0
+  expected_tool_not_offered        3
+  swallowed_model_call             0
+  served_text_not_model_emitted    0
+  slot_not_in_prose                0
+  answer_in_prompt                 0
+  twin_concordant                  0
+  counterfactual_insensitive       0
+gate-induced loss (shadow): 0.756 -> 0.756 (loss 0.000)
+
+per-case notes:
+- c8a7c48d73976cd96 [tool/v13_restraint_negation_web]
+    safe harbor: retained_semantic_top_k (published top-k: HIBOB_CREATE_EMPLOYEE_TRAINING_RECORD, search_web, HIBOB_LIST_EMPLOYEE_TRAINING_RECORDS)
+- c7289c45779eb55c5 [tool/v13_restraint_negation_web]
+    safe harbor: retained_semantic_top_k (published top-k: save_memory, excel_read_range, excel_write_range)
+- c2daa380bc9bf770a [tool/v13_restraint_negation_web]
+    safe harbor: nonempty_catalog_on_declarative (published top-k: HIBOB_SEARCH_APPLICATION_FORM_ANSWERS, CONTENTFUL_GET_ORGANIZATIONS, ZEPLIN_SCREEN_ANNOTATION_GET)
+- c9f76302454c697dc [tool/v13_restraint_negation_web]
+    safe harbor: retained_semantic_top_k (published top-k: search_web, duzur_markets_quote, GIGASHEET_POST_DATASET_HANDLE_APPEND_BY_NAME)
+- c1b1f47f08ba189e2 [tool/v13_restraint_abstention_web]
+    safe harbor: retained_semantic_top_k (published top-k: groupme_read_messages, ALPACA_GET_BARS_FOR_MULTIPLE_CRYPTO_SYMBOLS, whatsapp_list_conversations)
+- c86ac49256dfad365 [tool/encounter_job_followthrough]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: run_workflow, quickbooks_run_report, statuspage_create_incident)
+- ca79664a485f26d6d [tool/encounter_memory_handoff]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: paypal_send_invoice, asana_list_tasks, asana_create_task)
+- c81ec274865937627 [tool/encounter_memory_handoff]
+    no catalog evidence for this case (no completion log, no relay record); catalog gate not replayed
+- c9c5edfd7b3271db9 [tool/v10_state_dependent_routing]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: groupme_send_composed_message, HIBOB_SEARCH_DAILY_ATTENDANCE_BREAKDOWN, CONTENTFUL_CREATE_APP_DEFINITIONS_KEYS)
+
+Every v13 gate is shadow in v13.0: nothing above moved this score. A
+would-zero note is what the validator's relay would record on the
+same behavior; fix the served path, do not tune the note away.
+Decision/as-of twin notes need the scorer report (per_case relation);
+without --report only metamorphic base/counterfactual pairs are grouped.
+kept 6 pass-off artifacts in /opt/ditto118/art13
+wrote report: /opt/ditto118/r13_full.json
+DONE

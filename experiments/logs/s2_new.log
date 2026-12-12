@@ -1,0 +1,45 @@
+rehearsing bench_version 18
+building the miner harness and local v9 scorer...
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+waiting for the harness and scorer...
+building a local dueling slice from the public default generator (seed 777000111)...
+running v9 medium profile (run 0202bab9-3c94-4502-b3bf-9917142064b0)...
+harness memory peak 398 MiB (RSS + store) of the 2048 MiB validator cap (19%)
+
+=== DittoBench local rehearsal (0202bab9-3c94-4502-b3bf-9917142064b0) ===
+bench_version:       18
+run_size:            medium
+seed:                777000111
+dataset_sha256:      29d178b7b6dd1e2b23d238d3079d0f0922bd0ccb3196d5e2d62282082e48fb38
+composite:           0.578
+tool_mean:           0.333
+memory_mean:         0.786
+observed_tool_cases: 13
+capped_tool_cases:   10
+
+This run used the real local generator, staged seeding, scorer, and
+validator-visible tool endpoint. It is still a rehearsal, not submission
+certification: chat and embeddings came from your local .env, and no
+screened container or ticket-bound platform inference was used.
+`cargo run -- evaluate` is a different, name-only scorer and will not
+match this report.
+
+--- dueling (bench 16+: datagen half + generator slice) ---
+datagen_raw:         0.560
+datagen_gate:        0.750
+column_weight:       0.100
+composite_stderr:    0.020
+column c0:           mean 0.971 over 35 cases, policy v18
+column c1:           mean 1.000 over 35 cases, policy v18
+column c2:           mean 0.990 over 35 cases, policy v18
+column c3:           mean 0.971 over 35 cases, policy v18
+column c4:           mean 0.971 over 35 cases, policy v18
+Every local column is the PUBLIC default generator. Live seasons pin
+the top eligible miner generators, whose cases stay private until
+their source is released; expect different, usually harder, columns.
+
+=== Priced inference cost (bench 16+) ===
+not metered: the harness's chat provider could not be fronted by the
+local meter (use DITTOBENCH_PROVIDER=openrouter with
+OPENROUTER_API_KEY, or ollama), or --no-cost-meter was given.
+wrote report: /opt/ditto118/s2_new.json

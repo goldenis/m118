@@ -1,0 +1,23 @@
+warning: unused dependency `ndarray`
+  --> Cargo.toml:34:1
+   |
+34 | ndarray = "0.16"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ndarray`
+warning: `dittobench-starter-kit` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.15s
+     Running `target/release/dittobench-miner seed-user`
+loading bundled LongMemEval seed user into the vector DB (embeds pairs + subjects)...
+  seeded 50/477 pairs
+  seeded 100/477 pairs
+  seeded 150/477 pairs
+  seeded 200/477 pairs
+  seeded 250/477 pairs
+  seeded 300/477 pairs
+  seeded 350/477 pairs
+  seeded 400/477 pairs
+  seeded 450/477 pairs
+  seeded 477/477 pairs
+seeded user "miner": 477 pairs, 1049 subjects, 1710 subject links — ready for retrieval

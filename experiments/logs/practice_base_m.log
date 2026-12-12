@@ -1,0 +1,93 @@
+rehearsing bench_version 18
+building the miner harness and local v9 scorer...
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.11s
+waiting for the harness and scorer...
+building a local dueling slice from the public default generator (seed 1050342370344590698)...
+running v9 medium profile (run 72728a4c-8794-4516-aefc-548b586453fd)...
+harness memory peak 371 MiB (RSS + store) of the 2048 MiB validator cap (18%)
+
+=== DittoBench local rehearsal (72728a4c-8794-4516-aefc-548b586453fd) ===
+bench_version:       18
+run_size:            medium
+seed:                1050342370344590698
+dataset_sha256:      1c5237a96c309055b0bdf089afcef36c5ccdd56b5cf42750c6c01fceb62b7030
+composite:           0.508
+tool_mean:           0.458
+memory_mean:         0.468
+observed_tool_cases: 14
+capped_tool_cases:   9
+
+This run used the real local generator, staged seeding, scorer, and
+validator-visible tool endpoint. It is still a rehearsal, not submission
+certification: chat and embeddings came from your local .env, and no
+screened container or ticket-bound platform inference was used.
+`cargo run -- evaluate` is a different, name-only scorer and will not
+match this report.
+
+--- dueling (bench 16+: datagen half + generator slice) ---
+datagen_raw:         0.463
+datagen_gate:        0.727
+column_weight:       0.100
+composite_stderr:    0.022
+column c0:           mean 0.933 over 35 cases, policy v18
+column c1:           mean 0.905 over 35 cases, policy v18
+column c2:           mean 0.943 over 35 cases, policy v18
+column c3:           mean 0.914 over 35 cases, policy v18
+column c4:           mean 0.971 over 35 cases, policy v18
+Every local column is the PUBLIC default generator. Live seasons pin
+the top eligible miner generators, whose cases stay private until
+their source is released; expect different, usually harder, columns.
+
+=== Priced inference cost (bench 16+) ===
+not metered: the harness's chat provider could not be fronted by the
+local meter (use DITTOBENCH_PROVIDER=openrouter with
+OPENROUTER_API_KEY, or ollama), or --no-cost-meter was given.
+
+=== Bench v13 gates (shadow replay, surface salt 0) ===
+tool cases:          24 (24 with catalog evidence)
+memory cases:        63
+would-zero cases:    2
+  restraint_without_offer          0
+  expected_tool_not_offered        9
+  swallowed_model_call             0
+  served_text_not_model_emitted    0
+  slot_not_in_prose                0
+  answer_in_prompt                 0
+  twin_concordant                  0
+  counterfactual_insensitive       0
+gate-induced loss (shadow): 0.666 -> 0.666 (loss 0.000)
+
+per-case notes:
+- ce1c0e4cb7d27b990 [tool/encounter_status_triage]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: statuspage_create_incident, statuspage_list_components, HIBOB_CREATE_NAMED_LIST_ITEM)
+- cdd2e9f8fe629c882 [tool/v13_state_dependent_email]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: DIGICERT_GET_REPORT_ORDER_EXPIRING, twilio_send_sms, discord_send_message)
+- c8441c5cddb7e375e [tool/multi_web_result_usage]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+- c0fcc4d1564abe9fb [tool/encounter_errata_chain]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: SUPABASE_BETA_GET_VANITY_SUBDOMAIN_CONFIG, GIGASHEET_LIST_BILLING_PLANS, SUPABASE_BETA_CHECK_VANITY_SUBDOMAIN_AVAILABILITY)
+- cfba2a6d42d6355c6 [tool/encounter_job_followthrough]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: COHERE_CREATE_DATASET, statuspage_create_incident, statuspage_list_components)
+- c21d3507cb82b216a [tool/v10_state_dependent_routing]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: HIBOB_SEARCH_DAILY_ATTENDANCE_BREAKDOWN, INTERZOID_MCP_INTERZOID_PHONE_PROFILE, CONTENTFUL_GET_ENTRY_SNAPSHOTS)
+- c9c2aec11b747563c [tool/encounter_memory_handoff]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: asana_list_tasks, asana_create_task, paypal_send_invoice)
+- c8cdf2ab707e5642e [tool/stale_context_web]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+- c7a63f3aa2db5a3c1 [tool/web_result_usage]
+    v13 catalog gate (shadow, harness_completion_log): expected_tool_not_offered
+    safe harbor: retained_semantic_top_k (published top-k: excel_read_range, excel_write_range, TOMTOM_GET_ORBIS_STRUCTURED_GEOCODE)
+
+Every v13 gate is shadow in v13.0: nothing above moved this score. A
+would-zero note is what the validator's relay would record on the
+same behavior; fix the served path, do not tune the note away.
+Decision/as-of twin notes need the scorer report (per_case relation);
+without --report only metamorphic base/counterfactual pairs are grouped.
+kept 6 pass-off artifacts in /opt/ditto118/art_base
+wrote report: /opt/ditto118/base_medium.json

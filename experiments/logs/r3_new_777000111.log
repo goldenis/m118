@@ -1,0 +1,57 @@
+rehearsing bench_version 18
+building the miner harness and local v9 scorer...
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+waiting for the harness and scorer...
+building a local dueling slice from the public default generator (seed 777000111)...
+running v9 medium profile (run 3d589343-e3d9-499c-9c81-c181d2212b34)...
+harness memory peak 379 MiB (RSS + store) of the 2048 MiB validator cap (19%)
+
+=== DittoBench local rehearsal (3d589343-e3d9-499c-9c81-c181d2212b34) ===
+bench_version:       18
+run_size:            medium
+seed:                777000111
+dataset_sha256:      29d178b7b6dd1e2b23d238d3079d0f0922bd0ccb3196d5e2d62282082e48fb38
+composite:           0.549
+tool_mean:           0.488
+memory_mean:         0.690
+observed_tool_cases: 21
+capped_tool_cases:   3
+
+This run used the real local generator, staged seeding, scorer, and
+validator-visible tool endpoint. It is still a rehearsal, not submission
+certification: chat and embeddings came from your local .env, and no
+screened container or ticket-bound platform inference was used.
+`cargo run -- evaluate` is a different, name-only scorer and will not
+match this report.
+
+--- dueling (bench 16+: datagen half + generator slice) ---
+datagen_raw:         0.589
+datagen_gate:        0.721
+column_weight:       0.100
+composite_stderr:    0.021
+column c0:           mean 0.886 over 35 cases, policy v18
+column c1:           mean 0.951 over 34 cases, policy v18
+column c2:           mean 0.943 over 35 cases, policy v18
+column c3:           mean 0.971 over 35 cases, policy v18
+column c4:           mean 0.914 over 35 cases, policy v18
+Every local column is the PUBLIC default generator. Live seasons pin
+the top eligible miner generators, whose cases stay private until
+their source is released; expect different, usually harder, columns.
+
+=== Priced inference cost (bench 16+) ===
+source:              local_meter
+cases:               261
+prompt_tokens:       1189554
+completion_tokens:   90967
+decision_calls:      446
+decision_input:      3421600
+estimated cost:      $0.2406 this run
+per 350 cases:       $0.3227 (reference $0.50)
+cost factor:         1.0000
+run budget:          $0.7457 (bench 18+): not reached
+Validators price prompt $0.07/M, completion (reasoning included) $0.15/M,
+embeddings $0.004/M and decision-lane input $0.042/M at locked rates, and
+multiply the composite by 1.0 up to $0.50 per 350 cases, 0.65 at $0.75 and 0.3 from $1.00 (bench 17+).
+Fewer, shorter prompts (for example a pruned tool catalog) raise the
+factor. Local chat may differ from the validators' gpt-oss-20b.
+wrote report: /opt/ditto118/r3_new_777000111.json
